@@ -239,6 +239,7 @@ A schedule that minimises emissions can defer some groups; distributional outcom
 ### Caveats and recommendations
 - The schedules are aggregate planning schedules, not programmes for individual homes.
 - Comparisons between S0 and "+" strategies combine order and pathway; use O1 to separate them.
+- With deployable headroom, S0 leaves allowance unused at constrained primaries, so comparisons with optimised schedules also include allowance utilisation; S0r separates it (Model 6, `ADR-048`).
 - Shadow prices are local to the optimum.
 
 [Back to top](#-lantern--model-card)
@@ -251,39 +252,41 @@ A schedule that minimises emissions can defer some groups; distributional outcom
 - **Notebooks:** `06_equity`, `06b_maps`, `08_spatial`; functions in `src/lantern/equity.py`, `spatial_stats.py` and `maps.py`.
 - **Type:** descriptive distributional indices; spatial autocorrelation statistics with permutation inference; counterfactual decomposition; parity-constrained linear programmes.
 - **Specification:**
-  - **Groups:** flats and houses; national IMD 2025 quintiles by LSOA; estimated fuel-poor households; tenure from Census shares; outcomes as mixtures of primary–archetype cells (`ADR-035`).
-  - **Measures:** share still on gas 2030–2050 (report year 2035) and ratio to the city; mean wait among converted homes; concentration index across LSOAs ranked by IMD score (`ADR-036`).
+  - **Groups:** flats and houses; national IMD 2025 quintiles by LSOA; estimated fuel-poor households; tenure from Census 2021 output-area shares, applied alike to flats and houses; outcomes as mixtures of primary–archetype cells (`ADR-035`).
+  - **Measures:** share still on gas 2030–2050 (report year 2035) and ratio to the city; mean wait among converted homes; concentration index across LSOAs ranked by IMD score, with the Erreygers correction (`ADR-036`).
   - **Parity:** O1+ re-solved with floors for single groups and all together; O4+, the parity-constrained allocation, = floor 1.0 for the most deprived 20% and fuel-poor households; O5+ adds a flat floor (`ADR-037`, `ADR-047`).
   - **Maps:** urban parts of LSOAs, pooled class breaks; dense-and-late LSOAs (`ADR-038`, `ADR-039`).
-  - **Spatial statistics:** global, local and bivariate Moran's I on queen contiguity, six-nearest-neighbour alternative; Holm adjustment of global p-values; Benjamini–Hochberg for local clusters (`ADR-044`).
-  - **Decomposition:** network, allocation and interaction components and the whole-house pathway effect, for S0, O1, O1+ and O4+ with and without the headroom limit (`ADR-043`).
-  - **Checks:** primary-level correlation of headroom with deprivation (`ADR-045`); houses only (`ADR-046`).
+  - **Spatial statistics:** global, local and bivariate Moran's I on queen contiguity, six-nearest-neighbour alternative; Holm adjustment of global p-values; Benjamini–Hochberg for local clusters (`ADR-044`); a within-primary permutation reference for global and bivariate Moran's I (`ADR-049`).
+  - **Decomposition:** network, allocation and interaction components and the whole-house pathway effect, for S0, O1, O1+ and O4+ with and without the headroom limit (`ADR-043`); installations by run, and the network component recalculated against S0r, proportional order with unused allowance reallocated (`ADR-048`).
+  - **Checks:** primary-level correlation of headroom with deprivation, with bootstrap intervals and the inequality of deployable headroom across primaries (`ADR-045`); equal sharing of upstream headroom (`ADR-050`); houses only (`ADR-046`); a robustness summary of the spatial and distributional results under each specification.
 
 ### Intended use
 - **Uses:** describing who and where remains on gas under each strategy, the carbon cost of parity rules, and whether the network or the order of conversion produces the pattern.
 - **Out of scope:** household-level probabilities of conversion; procedural or recognition justice; lived experience; causal claims.
 
 ### Factors
-City, strategy, network condition, group, year, weights matrix, parity floor, houses only.
+City, strategy, network condition, group, year, weights matrix, permutation reference, upstream-sharing rule, parity floor, houses only.
 
 ### Metrics
-Group shares and ratios; mean waits; concentration index; additional whole-life emissions of parity floors; global Moran's I, bivariate Moran's I and local cluster counts with adjusted p-values; decomposition components; Spearman correlation by primary with permutation p-value; dense-and-late zone composition.
+Group shares and ratios; mean waits; concentration index and Erreygers-corrected index; additional whole-life emissions of parity floors; global Moran's I, bivariate Moran's I and local cluster counts with adjusted p-values, against random and within-primary permutation references; decomposition components against S0 and S0r; annual installations against the allowance; Spearman correlation by primary with permutation p-value and 95% bootstrap interval; Gini coefficient and coefficient of variation of deployable headroom across primaries; dense-and-late zone composition.
 
 ### Data
 Models 1–5; Datasets 1, 4, 5 and 9 (`DATASHEET.md`).
 
 ### Quantitative analyses
-`06_group_outcomes.csv`, `06_group_composition.csv`, `06_distribution.csv`, `06_fairness_cost.csv`, `06_fairness_outcomes.csv`, `06_headroom_range.csv`, `06_tenure_check_epc.csv`, `06b_lsoa_indicators.csv`, `06b_bivariate_classes.csv`, `06b_still_on_gas_summary.csv`, `06b_dense_and_late.csv`, `08_network_vs_ordering.csv`, `08_network_vs_ordering_houses.csv`, `08_group_outcomes.csv`, `08_decomposition.csv`, `08_pathway_effect.csv`, `08_moran_global.csv`, `08_local_clusters_summary.csv`, `08_local_clusters_lsoa.csv`, `08_primary_deprivation.csv`, `08_primary_table.csv`, `08_flat_parity.csv`, `08_dense_late_zones.csv`.
+`06_group_outcomes.csv`, `06_group_composition.csv`, `06_distribution.csv`, `06_fairness_cost.csv`, `06_fairness_outcomes.csv`, `06_headroom_range.csv`, `06_tenure_check_epc.csv`, `06b_lsoa_indicators.csv`, `06b_bivariate_classes.csv`, `06b_still_on_gas_summary.csv`, `06b_dense_and_late.csv`, `08_network_vs_ordering.csv`, `08_network_vs_ordering_houses.csv`, `08_group_outcomes.csv`, `08_decomposition.csv`, `08_pathway_effect.csv`, `08_moran_global.csv`, `08_local_clusters_summary.csv`, `08_local_clusters_lsoa.csv`, `08_primary_deprivation.csv`, `08_primary_table.csv`, `08_flat_parity.csv`, `08_dense_late_zones.csv`, `08_installations_by_run.csv`, `08_installations_summary.csv`, `08_s0r_decomposition.csv`, `08_moran_within_primary.csv`, `08_upstream_rule.csv`, `08_upstream_rule_primary.csv`, `08_headroom_inequality.csv`, `08_primary_spearman_ci.csv`, `08_robustness_summary.csv`.
 
 ### Ethical considerations
 Area-level results could be read as statements about individual households or as evidence of discriminatory network practice; neither is supported. Results are reported as modelled, area-level outcomes, and the reference strategy S0 is stated with every comparison.
 
 ### Caveats and recommendations
 - Outcomes are area-level and subject to ecological inference and the modifiable areal unit problem.
-- The concentration index's attainable range depends on the city-wide share still on gas; compare runs with the same share.
+- The concentration index's attainable range depends on the city-wide share still on gas; compare runs with the same share, or use the Erreygers-corrected index.
 - The decomposition is a model-based counterfactual; for Moran's I the interaction absorbs the non-additivity of the index.
-- Primary-level tests rest on few units per city.
-- O5+ is not re-checked against non-linear capacity.
+- Primary-level tests rest on few units per city; they are exploratory, and their bootstrap intervals cannot exclude moderate associations.
+- Part of the network component against S0 reflects allowance that S0 leaves unused; report it with the component against S0r.
+- Flats use a scaled mid-terrace profile, so their deferral under the carbon objective is a hypothesis.
+- O5+ is not re-checked against non-linear capacity and is illustrative.
 - Dense-and-late LSOAs identify places for assessment, not feasible heat networks.
 
 [Back to top](#-lantern--model-card)

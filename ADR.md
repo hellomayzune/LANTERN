@@ -28,7 +28,7 @@ This document records the main design decisions behind the **LANTERN** (Local Al
 - [Notebook 05 — Sequencing](#-notebook-05--sequencing) (ADR-031–034)
 - [Notebooks 06 and 06b — Who and where remains on gas](#-notebooks-06-and-06b--who-and-where-remains-on-gas) (ADR-035–039)
 - [Notebook 07 — Screening of uncertain inputs](#-notebook-07--screening-of-uncertain-inputs) (ADR-040–042)
-- [Notebook 08 — Spatial analysis and counterfactual decomposition](#-notebook-08--spatial-analysis-and-counterfactual-decomposition) (ADR-043–047)
+- [Notebook 08 — Spatial analysis and counterfactual decomposition](#-notebook-08--spatial-analysis-and-counterfactual-decomposition) (ADR-043–050)
 
 [Back to README](./README.md#-lantern-local-allocation-of-network-headroom-for-thermal-electrification-and-retrofit-in-neighbourhoods)
 
@@ -776,7 +776,7 @@ Normalised or corrected indices were not adopted as the main measure; the index'
 
 **Consequences.**
 
-A negative index means homes still on gas are concentrated in more deprived LSOAs.
+A negative index means homes still on gas are concentrated in more deprived LSOAs. The Erreygers-corrected index (E = 4μC, for an outcome bounded between 0 and 1 with mean μ) is reported alongside in 08; the optimised schedules share the same city-wide share still on gas in the report year, so the correction rescales them by the same factor and does not change their ranking.
 
 ---
 
@@ -956,7 +956,7 @@ Whether network capacity itself is distributed unequally is a separate question 
 
 **Decision.**
 
-The share of gas-heated homes within deployable headroom is correlated with the homes-weighted mean IMD score of each primary (Spearman, 9,999 permutations, per city), and homes in primaries that bind before 2050 are compared with the rest.
+The share of gas-heated homes within deployable headroom is correlated with the homes-weighted mean IMD score of each primary (Spearman, 9,999 permutations, per city), and homes in primaries that bind before 2050 are compared with the rest. 95% bootstrap intervals (primaries resampled with replacement, 5,000 times) are reported for the correlations under both upstream-sharing rules (`ADR-050`). How unevenly deployable headroom is spread across primaries, independent of any rollout, is summarised by the Gini coefficient and coefficient of variation of deployable headroom per gas-heated home and of the share of gas-heated homes within headroom.
 
 **Alternatives considered.**
 
@@ -964,7 +964,7 @@ LSOA-level correlation was rejected because headroom is defined per primary.
 
 **Consequences.**
 
-The test has limited power with the number of primaries in each city, and is stated as such.
+The test has limited power with the number of primaries in each city, so it is reported as exploratory, with its bootstrap intervals. Conclusions about whether network constraints and deprivation coincide rest mainly on the area-level outcomes.
 
 ---
 
@@ -1004,6 +1004,66 @@ Including O5+ among the main strategies was rejected because it is not re-checke
 
 **Consequences.**
 
-O5+ results are conditional comparisons under the scaled flat profile. The zones describe where place-based assessment could start.
+O5+ results are illustrative, conditional comparisons under the scaled flat profile. Because flats use that profile (`ADR-022`), their deferral under the carbon objective is treated as a hypothesis to be tested with flat-specific heat-loss data. The zones describe where place-based assessment could start.
+
+---
+
+### ADR-048 — Installation Volumes and the Reallocated Proportional Reference (S0r)
+
+**Context.**
+
+The decomposition (`ADR-043`) treats the comparison without a headroom limit as an ordering effect, which holds only if the runs install the same number of homes each year. With deployable headroom, S0 does not pass allowance left unused at constrained primaries to other primaries, so it installs fewer homes than the optimised schedules.
+
+**Decision.**
+
+Annual installations are recorded for every run against the city's installation allowance. S0r keeps the proportional order of S0 but passes, year by year, allowance that constrained primaries cannot use to primaries without a headroom limit, in proportion to their homes still to convert. The network component and the interaction terms are recalculated against S0r. S0 remains the reference in the main tables (`ADR-033`).
+
+**Alternatives considered.**
+
+Replacing S0 with S0r as the main reference was rejected because S0 is the simple rule-based reference used throughout. Reporting S0 alone was rejected because part of its network component would then reflect allowance left unused rather than headroom.
+
+**Consequences.**
+
+Without a headroom limit every strategy installs the same homes each year, so the sequencing component is an ordering effect at equal installation volume. The network component against S0 is split into the part due to unused allowance and the part due to headroom limits on where homes convert. S0r is a rule-based reallocation, not an optimised schedule.
+
+---
+
+### ADR-049 — Within-Primary Permutation Reference for Moran's I
+
+**Context.**
+
+Conversion rates are set for primary–archetype cells, so LSOAs served by the same primary share its rates and differ only through their archetype mix. Moran's I can therefore reflect differences between primary catchments rather than clustering within them.
+
+**Decision.**
+
+Each LSOA is assigned to the primary serving most of its gas-heated homes, and the LSOA shares still on gas are permuted only among LSOAs of the same primary (999 permutations). Observed global and bivariate Moran's I are compared with this reference, with one-sided pseudo p-values Holm-adjusted over the runs of each city. The share of variance between primaries and Moran's I of the catchment-mean surface are also reported.
+
+**Alternatives considered.**
+
+Random permutation alone was rejected as the only reference because it attributes the catchment structure of the model to spatial clustering.
+
+**Consequences.**
+
+Clustering above the reference extends within primary catchments; clustering explained by the reference follows from the primary-level design of the model.
+
+---
+
+### ADR-050 — Equal Sharing of Upstream Headroom as a Sensitivity
+
+**Context.**
+
+Deployable headroom shares each upstream substation's headroom among the substations it feeds in proportion to their own headroom (`ADR-016`), a modelling heuristic. The association between headroom and deprivation by primary (`ADR-045`) may depend on it.
+
+**Decision.**
+
+Deployable headroom is recomputed with equal (max–min) shares: each child receives the same amount up to its own headroom, and what children with little headroom cannot use passes to the others. Primaries with unknown upstream status keep the treatment of 02, recomputed under each rule. The pro-rata rule is re-implemented and must reproduce 02. Reported per city: deployable headroom and its reduction from primary-level headroom, the headroom moved between primaries, and the Spearman correlations with deprivation. Homes within headroom are scaled in proportion to deployable headroom, keeping the 04a coincidence factor.
+
+**Alternatives considered.**
+
+Re-solving the schedules under the alternative rule was not done: the deprivation gradient under carbon-optimal sequencing persists without a headroom limit (`ADR-043`), so it does not depend on this rule.
+
+**Consequences.**
+
+The sensitivity shows how far the primary-level association depends on how upstream headroom is apportioned, an assumption rather than an observed operator decision. The pro-rata rule remains the main case.
 
 [Back to top](#️-lantern--architecture-decision-records)

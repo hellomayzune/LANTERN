@@ -20,7 +20,7 @@ The analysis covers every gas-heated home served by the study-area primary subst
 - **Authors**: [May Zune](https://orcid.org/0000-0003-0282-2633)
 - **Notebook author**: [May Zune](https://orcid.org/0000-0003-0282-2633)
 - **Funding**: Partly supported by the Research England Development Fund through the South Yorkshire Sustainability Centre (University of Sheffield) project *Development of a regional retrofit optimisation platform*.
-- **Associated publication**: *Two geographies of waiting: how electricity-network constraints and carbon-optimal sequencing shape urban heat electrification* — Manuscript submitted for publication. Full bibliographic details and the associated Zenodo DOI will be added when available.
+- **Associated publication**: *Two geographies of waiting: how network constraints and allocation priorities shape where heat electrification is delayed and among whom* — Manuscript submitted for publication. Full bibliographic details and the associated Zenodo DOI will be added when available.
 
 📬 **Contact**: Please open an issue or use the links above.
 
@@ -45,10 +45,9 @@ The analysis covers every gas-heated home served by the study-area primary subst
 
 | | Question | Notebooks |
 |---|---|---|
-| **RQ1** | To be updated upon publication | 02, 04a |
+| **RQ1** | To be updated upon publication | 02, 04a, 08 |
 | **RQ2** | To be updated upon publication | 05, 06, 08 |
-| **RQ3** | To be updated upon publication | 06, 08 |
-| **RQ4** | To be updated upon publication | 06b, 08 |
+| **RQ3** | To be updated upon publication | 06, 06b, 08 |
 
 [Back to top](#-lantern-local-allocation-of-network-headroom-for-thermal-electrification-and-retrofit-in-neighbourhoods)
 
@@ -175,11 +174,11 @@ The notebooks run in sequence and share code from `src/lantern/`. Each has one s
 | Morris elementary-effects screening of ten inputs on seven outputs (220 runs per city), with bootstrap intervals and ranking stability; base-run reproduction; linear headroom at low, empirical and high coincidence; heat-pump efficiency against field evidence; cold-spell case. | 03c–06 outputs, field-trial efficiency evidence | `07_morris_indices.csv`, `07_ranking_*.csv`, `07_cold_spell.csv`, `07_mu_star_heatmap.png`, `07_mu_star_sigma.png` |
 
 ### 📊 Notebook 08 — Spatial analysis and counterfactual decomposition
-*See `MODEL_CARD.md` Model 6, `ADR-043`–`ADR-047`.*
+*See `MODEL_CARD.md` Model 6, `ADR-043`–`ADR-050`.*
 
 | Purpose | Key inputs | Produces |
 |---|---|---|
-| Each strategy (S0, O1, O1+, O4+) with and without the headroom limit; network, allocation and interaction components and the whole-house pathway effect; global, local and bivariate Moran's I with alternative weights; headroom and deprivation by primary; houses-only check; flat-parity scenarios; contiguous dense-and-late zones. | 05–06b outputs | `08_decomposition.csv`, `08_pathway_effect.csv`, `08_moran_global.csv`, `08_local_clusters_summary.csv`, `08_primary_table.csv`, `08_flat_parity.csv` and figures |
+| Each strategy (S0, O1, O1+, O4+) with and without the headroom limit; installations by run; proportional order with unused allowance reallocated (S0r); network, allocation and interaction components and the whole-house pathway effect; concentration index with the Erreygers correction; global, local and bivariate Moran's I with alternative weights and a within-primary permutation reference; headroom and deprivation by primary, with an equal upstream-sharing rule, inequality of deployable headroom and bootstrap intervals; houses-only check; flat-parity scenarios; contiguous dense-and-late zones; robustness summary. | 05–06b outputs; operator headroom tables (upstream-sharing rule) | `08_decomposition.csv`, `08_s0r_decomposition.csv`, `08_pathway_effect.csv`, `08_moran_global.csv`, `08_moran_within_primary.csv`, `08_local_clusters_summary.csv`, `08_primary_table.csv`, `08_upstream_rule.csv`, `08_headroom_inequality.csv`, `08_primary_spearman_ci.csv`, `08_robustness_summary.csv`, `08_flat_parity.csv` and figures |
 
 [Back to top](#-lantern-local-allocation-of-network-headroom-for-thermal-electrification-and-retrofit-in-neighbourhoods)
 
@@ -256,7 +255,7 @@ Because several inputs are licensed for local use only and building-level interm
 | [`MODEL_CARD.md`](./MODEL_CARD.md) | Mitchell et al. (2019) | Intended use, factors, metrics, data and limitations of seven components: (1) housing stock and archetypes, (2) demand, carbon and calibration, (3) network headroom and homes within headroom, (4) rollout scenarios, (5) sequencing strategies, (6) distributional and spatial measures with the counterfactual decomposition, and (7) Morris screening. |
 | [`docs/algorithms.md`](./docs/algorithms.md) | — | Every rule-based, optimisation and statistical method in the pipeline, with its decision record and the module and function that implement it. LANTERN uses no machine learning. |
 | [`docs/data_provenance.md`](./docs/data_provenance.md) | — | One row per raw file: source, version, download date, licence, resolution, measured or modelled, and notebooks that use it. |
-| [`docs/decisions.md`](./docs/decisions.md) | — | Dated working log of decisions, newest first; the source of the records in `ADR.md`. Not published. |
+| [`docs/decisions.md`](./docs/decisions.md) | — | Dated working log of decisions, newest first; the source of the records in `ADR.md`. |
 
 [Back to top](#-lantern-local-allocation-of-network-headroom-for-thermal-electrification-and-retrofit-in-neighbourhoods)
 
@@ -279,6 +278,7 @@ Because several inputs are licensed for local use only and building-level interm
 | Table 1 | `tables/01b_primaries.csv`, `tables/02_headroom.csv`, `tables/04a_summary.csv`, `tables/04a_binding_year.csv` | 01b, 02, 04a |
 | Table 2 | `tables/05_strategy_summary.csv` | 05 |
 | Table 3 | `tables/08_decomposition.csv`, `tables/08_pathway_effect.csv` | 08 |
+| Table 4 | Prepared outside the notebooks (illustrative mapping of allocation logics in practice to the modelled strategies) | — |
 
 **Supplementary tables** (`tables/`)
 
@@ -294,7 +294,8 @@ Because several inputs are licensed for local use only and building-level interm
 | S8 | `08_moran_global.csv` | 08 |
 | S9 | `08_primary_table.csv` | 08 |
 | S10 | Screening inputs and ranges in `config/study.yaml` (`screening`); design in `07_design.csv` | 07 |
-| S11 | `07_cold_spell.csv` | 07 |
+| S11 | `08_robustness_summary.csv` | 08 |
+| S12 | `07_cold_spell.csv` | 07 |
 
 **Supplementary figures** (`figures/`)
 
@@ -313,7 +314,7 @@ Because several inputs are licensed for local use only and building-level interm
 | S11 | `08_primary_deprivation.png` | 08 |
 | S12 | `07_mu_star_sigma.png` | 07 |
 
-**Supporting data files.** `outputs/tables/` also holds files that underlie the numbered items or the checks but are not reproduced in the Supplementary document, including the checks of every notebook (`*_checks.csv`), `03c_gas_share_by_archetype.csv`, `03c_error_by_deprivation.csv`, `04a_coincidence_cases.csv`, `05_conversions_by_archetype.csv`, `05_schedule_check.csv`, `05_nonlinear_correction.csv`, `05_shadow_prices_headroom.csv`, `06_group_outcomes.csv`, `06b_lsoa_indicators.csv`, `07_morris_indices.csv`, `07_ranking_stability.csv`, `08_local_clusters_lsoa.csv` and `08_dense_late_zones.csv`.
+**Supporting data files.** `outputs/tables/` also holds files that underlie the numbered items or the checks but are not reproduced in the Supplementary document, including the checks of every notebook (`*_checks.csv`), `03c_gas_share_by_archetype.csv`, `03c_error_by_deprivation.csv`, `04a_coincidence_cases.csv`, `05_conversions_by_archetype.csv`, `05_schedule_check.csv`, `05_nonlinear_correction.csv`, `05_shadow_prices_headroom.csv`, `06_group_outcomes.csv`, `06b_lsoa_indicators.csv`, `07_morris_indices.csv`, `07_ranking_stability.csv`, `08_local_clusters_lsoa.csv`, `08_dense_late_zones.csv`, `08_installations_by_run.csv`, `08_installations_summary.csv`, `08_s0r_decomposition.csv`, `08_moran_within_primary.csv`, `08_upstream_rule.csv`, `08_upstream_rule_primary.csv`, `08_headroom_inequality.csv` and `08_primary_spearman_ci.csv`.
 
 [Back to top](#-lantern-local-allocation-of-network-headroom-for-thermal-electrification-and-retrofit-in-neighbourhoods)
 
